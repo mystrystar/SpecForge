@@ -2,6 +2,11 @@
 
 SpecForge turns hardware datasheets into one Excel catalog with a product table, mode-specific measurements, page text and field-level citations. The CLI and React workspace share a deterministic Python pipeline. Extraction uses pdfplumber, regular expressions and alias dictionaries, with no models, external lookup or network requests.
 
+<img width="1117" height="866" alt="image" src="https://github.com/user-attachments/assets/d5316c8c-3a45-4722-a22a-ab763dd77d1e" />
+<img width="1183" height="675" alt="image" src="https://github.com/user-attachments/assets/21398855-110d-4e9c-aa9b-fa13ef1d9cf3" />
+
+
+
 ## Quick start
 
 Use 64-bit Python 3.11 or newer and Node.js 22.13+ or 24. These PowerShell commands start at the repository root. A Python-only installation is enough for the CLI.
