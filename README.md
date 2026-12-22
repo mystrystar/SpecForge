@@ -90,6 +90,79 @@ Verification checks structure and traceability. It cannot certify the manufactur
 | Data_Quality | Findings, risks, actions taken and remaining checks |
 | Demo_Checks | Example questions and the product IDs with relevant evidence |
 
+## End-to-End Workflow
+
+```text
+Input (PDF folder / ZIP / multi-PDF upload)
+   │
+   ▼
+[1. Input Guardrails — guardrails.py]
+   ├─ Archive checks: zip-slip, links, encryption, file count, size & ratio caps
+   ├─ File validation: .pdf extension, %PDF- magic bytes
+   └─ Deduplication: SHA-256 hash → stable 16-char product_id
+   │
+   ▼
+[2. Deterministic Extraction — parser.py]
+   ├─ pdfplumber tables (labelled cells, mode-qualified & named mode columns)
+   ├─ Labelled text & bounded regex patterns (no LLM / no network calls)
+   └─ Raw page text preserved chunk-by-chunk for Documents
+   │
+   ▼
+[3. Normalization & Validation — models.py / schema.py]
+   ├─ Explicit modes → Mode_Specs (Base vs. Super isolated; never mix TOPS/FP4)
+   ├─ Blank = Unknown (explicit 0s kept); range inversions & out-of-bounds → Data_Quality
+   └─ Pydantic v2 record checks + formula-injection escaping
+   │
+   ▼
+[4. Workbook Build & Atomic Verification — workbook.py]
+   ├─ Build 11 sheets (Products, Mode_Specs, Sources, Documents, Dashboard, etc.)
+   ├─ Save to temp .xlsx → reopen read-only → verify sheets, headers, row counts & citations
+   └─ Atomic replace → output/Industrial_Edge_AI_Agent_Catalog.xlsx
+   │
+   ▼
+[5. Delivery]
+   └─ Download via React UI (/api/download/{job_id}) or CLI → feed into AI Agent
+   ```
+
+## Why This Catalog Format
+
+A single flat spreadsheet breaks down quickly for hardware and industrial AI agents because it forces trade-offs between filtering, accuracy, and auditability. This 11-sheet design separates each job cleanly:
+
+- **`Products` (1 row per SKU, 120 fields):** Built for structured filtering on hard constraints (power, voltage, temperature, IP rating, interfaces, lifecycle). Includes a summary column so hybrid RAG pipelines can combine exact filters with semantic search.
+- **`Mode_Specs`:** Prevents pairing Base-mode power with Super-mode performance. Simultaneous requirements should be checked within the same mode row.
+- **`Sources`:** Gives every populated cell in `Products` an auditable trail (`source_file`, `page`, `extraction_method`, evidence text), which is essential for Sales/FDE demos where buyers ask *"Where did you get that number?"*
+- **`Documents`:** Preserves full page-level extracted text in order as a fallback for questions that don't map to a typed column.
+- **`Field_Guide` & `Selection_Rules`:** Encode P1/P2/P3 priorities and hard-filter-first decision policy explicitly instead of burying them inside an agent prompt.
+- **`Data_Quality`, `Market_Benchmark`, `Demo_Checks`, `Dashboard`, & `START.HERE`:** Give the FDE an immediate readiness check, edge-case log, and copy-paste demo queries without polluting factual product rows.
+
+## Extraction Limitations, Layout Fragility & Where an LLM Would Help
+
+### Where deterministic extraction falls short
+- **Footnote & conditional caveats:** Values qualified in prose (e.g., PoE power exclusion, `"operating temperature depends on power mode"`, or `"optional PoE"`) can't always be encoded as clean numeric columns without losing context.
+- **Unstated performance basis:** When a datasheet prints `INT8 TOPS` without stating sparse vs. dense, deterministic parsing leaves `ai_tops_basis` blank rather than assuming.
+- **OCR / formatting artifacts:** Minor label typos (e.g., `/O` or `1/0` instead of `I/O`) require ongoing alias rules in `schema.py`.
+
+### What would break on a different datasheet layout
+- **Image-only / scanned PDFs** (no selectable text layer; requires offline OCR first).
+- **Spec tables drawn as SVGs, images, or multi-column marketing grids** where `pdfplumber` loses row/column alignment.
+- **Multi-product comparison sheets** (one PDF describing multiple SKUs side by side instead of one PDF per SKU).
+- **Unrecognized units or novel vendor terminology** not yet registered in `schema.py`.
+
+### Where an LLM would have helped
+An LLM would **not** replace the deterministic checks for numbers, ranges, or provenance—but it could help as a **bounded, human-reviewed fallback** for:
+- Mapping novel vendor attribute synonyms into canonical `schema.py` fields automatically.
+- Extracting structured qualifiers from messy narrative blurbs and footnotes (e.g., separating `"up to 125 W without dGPU"` into value + condition).
+- Summarizing unstructured use-case suitability for search summaries when datasheet descriptions are sparse.
+
+## Self-Review & Structural Improvements
+
+Reviewing the generated catalog against industrial sales-demo workflows surfaced a few patterns worth improving in a future revision:
+
+1. **Sparse fill rates across mixed categories:** Columns like `gmsl_camera_inputs`, `ip_rating`, and `poe_ports` only apply to complete partner systems, leaving many blank cells on bare SoM modules. Splitting **`Modules`** and **`Systems`** into separate linked tables (or exporting normalized JSON/Parquet alongside Excel) would keep schemas tighter.
+2. **Power & thermal scope clarity:** Bare modules report chip/module limits (`module_ttp_max_c`, `module_junction_max_c`), while finished boxes report ambient operating temperature (`temp_min_c`/`temp_max_c`). Making that distinction a first-class enum filter reduces the chance of an agent conflating the two.
+3. **Lifecycle & commercial metadata:** Only a subset of datasheets state `lifecycle_status` (`Active`/`EOL`) or `price_usd`, and none include exact EOL dates or lead times. Adding a `last_verified_date` and `spec_confidence` flag (`explicit` vs. `qualified` vs. `derived`) would make the catalog safer for live procurement calls.
+4. **Explicit unit columns:** Pairing ambiguous compute metrics with explicit `value` + `unit` + `precision` fields (instead of separate `ai_tops_max` / `fp4_tflops` columns) would scale better across future chip generations.
+
 ## Configuration and operation
 
 Copy `.env.example` to `.env` at the root to override these defaults. Restart the backend after changes. Standard Python logging emits event names and counts.
