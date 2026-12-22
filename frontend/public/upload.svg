@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 104" fill="none">
+<defs>
+<filter id="s" x="-50%" y="-50%" width="200%" height="225%">
+<feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#25316d" flood-opacity=".13"/>
+<feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#25316d" flood-opacity=".09"/>
+</filter>
+<linearGradient id="v" x2=".9" y2="1"><stop stop-color="#7b8bff"/><stop offset="1" stop-color="#414be4"/></linearGradient>
+</defs>
+<g stroke="#a5acff" stroke-width="1.5" stroke-linecap="round"><path d="M33 33h8m-4-4v8M196 64h7m-3.5-3.5v7"/>
+<path d="m207 25 4 4m0-4-4 4M42 68l3 3m0-3-3 3"/></g>
+<g transform="rotate(-14 89 54)" filter="url(#s)">
+<path d="M70 18h32l13 13v44q0 7-7 7H70q-7 0-7-7V25q0-7 7-7" stroke="#d1d8e8" fill="white"/>
+<path d="M102 18v9q0 4 4 4h9" fill="#f2f5fb" stroke="#d1d8e8"/>
+<path d="M72 32h19M72 38h14M72 65h21M72 71h16" stroke="#d6dbea" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="58" y="43" width="34" height="16" rx="3" fill="#ff6762"/>
+<text x="75" y="54.4" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle" fill="white">PDF</text></g>
+<g transform="rotate(14 153 54)" filter="url(#s)">
+<rect x="127" y="18" width="52" height="64" rx="7" fill="#fff" stroke="#d1d8e8"/>
+<rect x="136" y="28" width="34" height="11" fill="#60c7a6" rx="2"/>
+<g stroke="#9cdbc8" stroke-width="1.6"><path d="M137 44h32v24h-32zM137 52h32m-32 8h32m-20 8V44m10 24V44"/></g></g>
+<g filter="url(#s)">
+<rect x="93" y="11" width="54" height="72" rx="8" fill="url(#v)" stroke="#fff" stroke-width="2"/>
+<path d="M103 65h34m-34 6h23" stroke="#a8b4ff" stroke-linecap="round" stroke-width="2.2"/>
+<g stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+<path d="M113 48a8 8 0 0 1-2-15 10 10 0 0 1 19 2 7 7 0 0 1-3 13M120 52V37m-6 6 6-6 6 6"/>
+</g></g></svg>

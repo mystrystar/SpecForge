@@ -1,0 +1,17 @@
+/.tools/
+/.venv/
+**/.venv/
+/output/
+.env
+*.py[cod]
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+~$*.xlsx
+.DS_Store
